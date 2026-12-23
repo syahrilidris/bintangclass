@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { safeNext } from '@/lib/safe-next'
 
 // Refreshes the Supabase session cookie on every request and keeps signed-out visitors
 // out of the app. Data access is still enforced by Row Level Security, not here.
@@ -40,10 +41,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url)
   }
   if (signedIn && (path === '/login' || path === '/signup')) {
-    const url = request.nextUrl.clone()
-    url.pathname = request.nextUrl.searchParams.get('next') || '/app'
-    url.search = ''
-    return NextResponse.redirect(url)
+    // `next` can carry its own query (/connect?…), so build it as a whole address.
+    return NextResponse.redirect(new URL(safeNext(request.nextUrl.searchParams.get('next')), request.nextUrl))
   }
   return response
 }

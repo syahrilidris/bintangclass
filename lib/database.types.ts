@@ -109,6 +109,12 @@ export type Database = {
           { foreignKeyName: 'memberships_centre_id_fkey'; columns: ['centre_id']; isOneToOne: false; referencedRelation: 'centres'; referencedColumns: ['id'] },
         ]
       }
+      parent_hq: {
+        Row: { doc: Json; updated_at: string; user_id: string }
+        Insert: { doc: Json; updated_at?: string; user_id?: string }
+        Update: { doc?: Json; updated_at?: string; user_id?: string }
+        Relationships: []
+      }
       platform_admins: {
         Row: { created_at: string; user_id: string }
         Insert: { user_id: string }
@@ -144,6 +150,9 @@ export type Database = {
     Views: { [_ in never]: never }
     Functions: {
       bridge_new_code: { Args: { p_student: string }; Returns: { code: string; expires_at: string } }
+      connect_app: { Args: { p_redirect: string }; Returns: string | null }
+      connect_new_code: { Args: { p_redirect: string; p_challenge: string }; Returns: string }
+      connect_redeem: { Args: { p_code: string; p_verifier: string; p_redirect: string }; Returns: Json }
       bridge_claim: { Args: { p_code: string; p_label: string | null }; Returns: Record<string, unknown> }
       bridge_feed: { Args: { p_token: string; p_since: string | null }; Returns: Record<string, unknown> }
       bridge_disconnect: { Args: { p_token: string }; Returns: undefined }

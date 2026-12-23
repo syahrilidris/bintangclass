@@ -38,7 +38,7 @@ export function LoginForm({ next }: { next: string }) {
         Email me a sign-in link
       </button>
       <p className="text-sm text-muted">
-        New to Bintang Class?{' '}
+        {next.startsWith('/connect') ? 'New to Bintang?' : 'New to Bintang Class?'}{' '}
         <Link className="link" href={`/signup?next=${encodeURIComponent(next)}`}>
           Create an account
         </Link>

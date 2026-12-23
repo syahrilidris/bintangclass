@@ -37,13 +37,16 @@ A person can hold different roles in different centres.
 | `create_centre(name, slug, phone?, city?, display_name?)` | signed in | Creates centre, makes caller owner, opens a CRM account (max 5 owned centres) |
 | `invite_info(token)` | anyone | Shows centre name, role and email for the invite landing page |
 | `accept_invite(token, display_name?)` | signed in, matching email | Joins centre; links child if it's a parent invite |
+| `connect_app(address)` | anyone | Name of the Bintang app at a return address, if it's one of ours |
+| `connect_new_code(address, challenge)` | signed in, confirmed email | One-time code (2 minutes) to continue to that app |
+| `connect_redeem(code, secret, address)` | the app's server | Trades the code for the person's id, email and name, once |
 
 Helper functions live in the `private` schema (not exposed over the API).
 
 ## Testing
 
 `supabase/tests/rls_test.sql` signs in as owner, admin, teacher, two parents, an outsider, a second
-centre's owner, a platform admin and a signed-out visitor, and runs 87 checks across tables,
+centre's owner, a platform admin and a signed-out visitor, and runs 139 checks across tables,
 recordings, practice and platform stats. It always rolls back.
 
 GitHub Actions (`.github/workflows/db-isolation.yml`) runs it on every pull request and every push to
@@ -52,7 +55,7 @@ so a leak blocks the merge, and so the deploy.
 
 ```sh
 psql "$DATABASE_URL" -f supabase/tests/rls_test.sql 2>&1 | grep "RLS TESTS"
-# RLS TESTS PASSED: 87/87
+# RLS TESTS PASSED: 139/139
 ```
 
 Run it after every migration that touches tables or policies.

@@ -39,12 +39,12 @@ export function Star({
   )
 }
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({ light = false, name = 'Bintang Class' }: { light?: boolean; name?: string }) {
   return (
     <span className="inline-flex items-center gap-2">
       <Star size={26} fill="var(--color-brass)" />
       <span className={`text-[1.05rem] font-bold tracking-tight ${light ? 'text-white' : 'text-ink'}`}>
-        Bintang Class
+        {name}
       </span>
     </span>
   )

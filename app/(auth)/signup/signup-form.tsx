@@ -21,8 +21,8 @@ export function SignupForm({ next, email }: { next: string; email?: string }) {
       <input type="hidden" name="next" value={next} />
       <label className="field">
         <span>Your name</span>
-        <input className="input" name="full_name" autoComplete="name" placeholder="e.g. Ustazah Nurul Huda" required />
-        <small>Shown to teachers and parents at your centre.</small>
+        <input className="input" name="full_name" autoComplete="name" placeholder={next.startsWith('/connect') ? 'e.g. Siti Aminah' : 'e.g. Ustazah Nurul Huda'} required />
+        <small>{next.startsWith('/connect') ? 'If you join a class, its teachers see this name.' : 'Shown to teachers and parents at your centre.'}</small>
       </label>
       <label className="field">
         <span>Email</span>
