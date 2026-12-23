@@ -108,7 +108,7 @@ export function OfflineStatus() {
 }
 
 /** Sign out, wiping saved pages and kept work from this phone. Warns first if work hasn't been sent. */
-export function SignOutButton({ className, label = 'Sign out' }: { className?: string; label?: string }) {
+export function SignOutButton({ className, label = 'Sign out', to }: { className?: string; label?: string; to?: 'hub' }) {
   const [warn, setWarn] = useState(0)
   return (
     <form
@@ -126,6 +126,7 @@ export function SignOutButton({ className, label = 'Sign out' }: { className?: s
         form.submit()
       }}
     >
+      {to ? <input type="hidden" name="to" value={to} /> : null}
       {warn ? <p className="px-3 pb-1 text-xs text-danger">{warn} item{warn === 1 ? ' hasn’t' : 's haven’t'} been sent yet and will be lost.</p> : null}
       <button className={className}>{warn ? 'Sign out anyway' : label}</button>
     </form>

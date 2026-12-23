@@ -3,13 +3,14 @@ import { Logo, Star } from '@/components/star'
 import { ThemeSwitch } from '@/components/theme'
 
 // Two-column frame for sign-in pages: the form on the left, a quiet navy panel with the star field on the right.
-export function AuthShell({ title, lead, children }: { title: string; lead?: string; children: React.ReactNode }) {
+// `bintang`: the person came from another Bintang app to use their account, so talk about the account, not classes.
+export function AuthShell({ title, lead, children, bintang }: { title: string; lead?: string; children: React.ReactNode; bintang?: boolean }) {
   return (
     <main className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <section className="flex flex-col px-6 py-8 sm:px-12">
         <div className="flex items-center justify-between gap-4">
           <Link href="/">
-            <Logo />
+            <Logo name={bintang ? 'Bintang' : undefined} />
           </Link>
           <ThemeSwitch compact />
         </div>
@@ -18,16 +19,22 @@ export function AuthShell({ title, lead, children }: { title: string; lead?: str
           {lead ? <p className="mt-2 text-muted">{lead}</p> : null}
           <div className="mt-8">{children}</div>
           <p className="mt-8 text-sm text-muted">
-            New to Bintang Class? <Link href="/help" className="link">See how it works</Link>
+            {bintang ? (
+              'One Bintang account works in the kids app, Parent HQ and Bintang Class.'
+            ) : (
+              <>New to Bintang Class? <Link href="/help" className="link">See how it works</Link></>
+            )}
           </p>
         </div>
       </section>
       <aside className="relative hidden overflow-hidden bg-navy-900 lg:block" aria-hidden>
         <StarField />
         <div className="absolute inset-x-12 bottom-12 max-w-sm text-white/85">
-          <p className="text-lg font-semibold text-white">Every child’s reading, page by page.</p>
+          <p className="text-lg font-semibold text-white">{bintang ? 'One account for every Bintang app.' : 'Every child’s reading, page by page.'}</p>
           <p className="mt-2 text-white/70">
-            Levels, attendance and practice for your kelas mengaji, shared with the parents who need to see it.
+            {bintang
+              ? 'Kids play, parents keep track and teachers run their classes. Each app still only shows you what is yours.'
+              : 'Levels, attendance and practice for your kelas mengaji, shared with the parents who need to see it.'}
           </p>
         </div>
       </aside>

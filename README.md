@@ -22,6 +22,16 @@ npm run dev                  # http://localhost:3000
 The app talks to Supabase as the signed-in user with the publishable key only; Row Level Security
 decides what each role sees. There is no service-role key in the app.
 
+## One Bintang account
+
+This app's login list is the shared Bintang account:
+- **Kids app** (app.bintangkids.com, its own database): "Continue with Bintang" opens `/connect`, which hands back a one-time
+  code. Allowed return addresses are rows in `connect_apps`.
+- **Parent HQ** (hub.bintangkids.com, a static page): signs in through `/connect/hub`, then reads and saves the parent's own
+  row in `parent_hq` through `/api/hq`. Only that exact address may call it.
+
+Having an account gives no access here: people still see only the centres they belong to.
+
 ## Installing on a phone
 
 Bintang Class is a Progressive Web App: no app store needed.
@@ -33,7 +43,7 @@ records are not left on a shared family phone. Bump `VERSION` in it when changin
 
 ## Tests
 
-- **Database isolation** (`supabase/tests/rls_test.sql`): 87 checks across every role. Runs in CI on every PR.
+- **Database isolation** (`supabase/tests/rls_test.sql`): 139 checks across every role. Runs in CI on every PR.
 - **End-to-end** (`e2e/pilot-flow.spec.ts`): owner, teacher (on a phone) and parent go through the pilot
   journey in real browsers against a local Supabase, including recording practice with a fake microphone. Runs in CI on every PR; screenshots are pushed to
   the `e2e-screenshots` branch under `shots/<commit>/`.
@@ -45,7 +55,7 @@ records are not left on a shared family phone. Bump `VERSION` in it when changin
 supabase/
   config.toml   local Supabase (used by CI)
   migrations/   schema, roles and Row Level Security, applied in order
-  tests/        rls_test.sql — signs in as every role and checks isolation (87 checks)
+  tests/        rls_test.sql — signs in as every role and checks isolation (139 checks)
 app/            Next.js routes: sign-in, /app (centres), /c/<centre>/… (role-aware), /invite/<token>
 components/     star mark, star track, forms
 lib/            Supabase client, roles, reading levels

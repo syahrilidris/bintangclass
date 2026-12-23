@@ -23,6 +23,10 @@ declare
   inv_token text;
   hw uuid;
   bcode text; btoken text; bfeed jsonb;
+  ccode text; who jsonb;
+  cverifier text := 'test-verifier-0123456789-0123456789-0123456789';
+  cchallenge text := rtrim(translate(encode(extensions.digest('test-verifier-0123456789-0123456789-0123456789', 'sha256'), 'base64'), '+/', '-_'), '=');
+  capp text := 'https://app.bintangkids.com/auth/bintang';
   n int;
   total int := 0;
   failed text[] := '{}';
@@ -264,6 +268,48 @@ begin
   total := total + 1; if pg_temp.run(format('select public.accept_invite(%L)', inv_token)) = -1 then failed := array_append(failed, 'invitee cannot accept'::text); end if;
   total := total + 1; if pg_temp.cnt('select * from public.students') <> 1 then failed := array_append(failed, 'parent does not see child after invite'::text); end if;
   total := total + 1; if pg_temp.run(format('select public.accept_invite(%L)', inv_token)) <> -1 then failed := array_append(failed, 'invite reusable'::text); end if;
+
+  -- ===== one Bintang account: codes for the kids app =====
+  perform pg_temp.sign_out();
+  update auth.users set email_confirmed_at = now() where id = p1;
+  perform pg_temp.sign_in(p2);
+  total := total + 1; if pg_temp.run(format('select public.connect_new_code(%L, %L)', capp, cchallenge)) <> -1 then failed := array_append(failed, 'unconfirmed email got a sign-in code'::text); end if;
+  perform pg_temp.sign_in(null);
+  total := total + 1; if pg_temp.run(format('select public.connect_new_code(%L, %L)', capp, cchallenge)) <> -1 then failed := array_append(failed, 'signed-out visitor got a sign-in code'::text); end if;
+  perform pg_temp.sign_in(p1);
+  total := total + 1; if pg_temp.run(format('select public.connect_new_code(%L, %L)', 'https://evil.example/auth/bintang', cchallenge)) <> -1 then failed := array_append(failed, 'sign-in code made for an unknown address'::text); end if;
+  total := total + 1; if pg_temp.cnt('select * from public.connect_codes') <> -1 then failed := array_append(failed, 'sign-in codes readable'::text); end if;
+  total := total + 1; if pg_temp.run('insert into public.connect_apps values (''https://evil.example/x'', ''x'')') <> -1 then failed := array_append(failed, 'anyone can add an app'::text); end if;
+  ccode := public.connect_new_code(capp, cchallenge);
+  perform pg_temp.sign_in(null);
+  total := total + 1; if public.connect_redeem(ccode, 'wrong', capp) is not null then failed := array_append(failed, 'sign-in code worked with the wrong secret'::text); end if;
+  total := total + 1; if public.connect_redeem(ccode, cverifier, capp) is not null then failed := array_append(failed, 'sign-in code survived a failed try'::text); end if;
+  perform pg_temp.sign_in(p1);
+  ccode := public.connect_new_code(capp, cchallenge);
+  perform pg_temp.sign_in(null);
+  total := total + 1; if public.connect_redeem(ccode, cverifier, 'https://bintangkids.vercel.app/auth/bintang') is not null then failed := array_append(failed, 'sign-in code worked for another address'::text); end if;
+  perform pg_temp.sign_in(p1);
+  ccode := public.connect_new_code(capp, cchallenge);
+  perform pg_temp.sign_out();
+  update public.connect_codes set expires_at = now() - interval '1 second';
+  perform pg_temp.sign_in(null);
+  total := total + 1; if public.connect_redeem(ccode, cverifier, capp) is not null then failed := array_append(failed, 'expired sign-in code worked'::text); end if;
+  perform pg_temp.sign_in(p1);
+  ccode := public.connect_new_code(capp, cchallenge);
+  perform pg_temp.sign_in(null);
+  who := public.connect_redeem(ccode, cverifier, capp);
+  total := total + 1; if who ->> 'id' is distinct from p1::text or who ->> 'email' is distinct from 'p1@test.bintang' then failed := array_append(failed, 'sign-in code did not return its owner'::text); end if;
+  total := total + 1; if public.connect_redeem(ccode, cverifier, capp) is not null then failed := array_append(failed, 'sign-in code reusable'::text); end if;
+
+  -- ===== Parent HQ profiles =====
+  perform pg_temp.sign_in(p1);
+  total := total + 1; if pg_temp.run('insert into public.parent_hq (doc) values (''{"kids":[]}'')') <> 1 then failed := array_append(failed, 'cannot save own Parent HQ profiles'::text); end if;
+  perform pg_temp.sign_in(x);
+  total := total + 1; if pg_temp.cnt('select * from public.parent_hq') <> 0 then failed := array_append(failed, 'reads another person''s Parent HQ profiles'::text); end if;
+  total := total + 1; if pg_temp.run('update public.parent_hq set doc = ''{}''') <> 0 then failed := array_append(failed, 'changes another person''s Parent HQ profiles'::text); end if;
+  total := total + 1; if pg_temp.run(format('insert into public.parent_hq (user_id, doc) values (%L, ''{}'')', p2)) <> -1 then failed := array_append(failed, 'saves Parent HQ profiles as someone else'::text); end if;
+  perform pg_temp.sign_in(null);
+  total := total + 1; if pg_temp.cnt('select * from public.parent_hq') <> -1 then failed := array_append(failed, 'signed-out visitor reads Parent HQ profiles'::text); end if;
 
   -- ===== platform admin =====
   perform pg_temp.sign_in(pa);
